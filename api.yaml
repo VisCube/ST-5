@@ -1,0 +1,153 @@
+openapi: 3.0.3
+info:
+  title: API списка задач
+  version: 1.0.0
+
+paths:
+  /tasks:
+    get:
+      summary: Получить список задач
+      operationId: list_tasks
+      parameters:
+        - name: completed
+          in: query
+          description: Фильтр по выполнению. Если не указан, вернуть все задачи.
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Список задач (может быть пустым)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '400':
+          description: Параметр completed должен быть true или false
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      summary: Создать задачу
+      operationId: create_task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+      responses:
+        '200':
+          description: Задача создана, id назначен сервером
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Отсутствуют обязательные поля или неверны их типы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /tasks/{task_id}:
+    parameters:
+      - name: task_id
+        in: path
+        required: true
+        description: Идентификатор задачи
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      summary: Получить одну задачу
+      operationId: get_task
+      responses:
+        '200':
+          description: Задача найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          description: Задача с таким task_id не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    put:
+      summary: Полностью заменить данные задачи
+      operationId: update_task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+      responses:
+        '200':
+          description: Данные задачи заменены, id сохранён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Некорректный task_id или тело запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Задача с таким task_id не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      summary: Удалить задачу
+      operationId: delete_task
+      responses:
+        '200':
+          description: Задача удалена
+        '404':
+          description: Задача с таким task_id не найдена или уже удалена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+components:
+  schemas:
+    TaskInput:
+      type: object
+      required:
+        - title
+        - completed
+      properties:
+        title:
+          type: string
+        completed:
+          type: boolean
+    Task:
+      type: object
+      required:
+        - id
+        - title
+        - completed
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+        completed:
+          type: boolean
+    ApiError:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
