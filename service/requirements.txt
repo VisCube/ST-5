@@ -1,0 +1,4 @@
+# Updated generated dependencies for Python 3.13.
+connexion[flask,swagger-ui,uvicorn]==3.3.0
+Flask==3.1.2
+python-dateutil==2.9.0.post0

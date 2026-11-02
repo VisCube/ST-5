@@ -1,0 +1,200 @@
+openapi: 3.0.3
+info:
+  title: API списка задач
+  version: 1.0.0
+servers:
+- url: /
+paths:
+  /tasks:
+    get:
+      operationId: list_tasks
+      parameters:
+      - description: "Фильтр по выполнению. Если не указан, вернуть все задачи."
+        explode: true
+        in: query
+        name: completed
+        required: false
+        schema:
+          type: boolean
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Task"
+                type: array
+          description: Список задач (может быть пустым)
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Параметр completed должен быть true или false
+      summary: Получить список задач
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+    post:
+      operationId: create_task
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+          description: "Задача создана, id назначен сервером"
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Отсутствуют обязательные поля или неверны их типы
+      summary: Создать задачу
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+  /tasks/{task_id}:
+    delete:
+      operationId: delete_task
+      parameters:
+      - description: Идентификатор задачи
+        explode: false
+        in: path
+        name: task_id
+        required: true
+        schema:
+          minimum: 1
+          type: integer
+        style: simple
+      responses:
+        "200":
+          description: Задача удалена
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Задача с таким task_id не найдена или уже удалена
+      summary: Удалить задачу
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+    get:
+      operationId: get_task
+      parameters:
+      - description: Идентификатор задачи
+        explode: false
+        in: path
+        name: task_id
+        required: true
+        schema:
+          minimum: 1
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+          description: Задача найдена
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Задача с таким task_id не найдена
+      summary: Получить одну задачу
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+    put:
+      operationId: update_task
+      parameters:
+      - description: Идентификатор задачи
+        explode: false
+        in: path
+        name: task_id
+        required: true
+        schema:
+          minimum: 1
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskInput"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+          description: "Данные задачи заменены, id сохранён"
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Некорректный task_id или тело запроса
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+          description: Задача с таким task_id не найдена
+      summary: Полностью заменить данные задачи
+      x-openapi-router-controller: openapi_server.controllers.default_controller
+components:
+  schemas:
+    TaskInput:
+      example:
+        completed: true
+        title: title
+      properties:
+        title:
+          title: title
+          type: string
+        completed:
+          title: completed
+          type: boolean
+      required:
+      - completed
+      - title
+      title: TaskInput
+      type: object
+    Task:
+      example:
+        id: 1
+        completed: true
+        title: title
+      properties:
+        id:
+          minimum: 1
+          title: id
+          type: integer
+        title:
+          title: title
+          type: string
+        completed:
+          title: completed
+          type: boolean
+      required:
+      - completed
+      - id
+      - title
+      title: Task
+      type: object
+    ApiError:
+      example:
+        message: message
+      properties:
+        message:
+          title: message
+          type: string
+      required:
+      - message
+      title: ApiError
+      type: object
